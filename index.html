@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Europe 🇪🇺 — Investment Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#050810; --bg2:#0a101c; --card:#0d1524; --card2:#111c2f;
+  --border:#1a2a42; --blue:#2a7bff; --blue2:#1a5fd0; --green:#00d97e;
+  --green2:#0bb869; --text:#e8f0ff; --muted:#7a8ba8; --danger:#ff4d5e;
+  --shadow:0 8px 32px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,'Tahoma',sans-serif;
+  background:var(--bg); color:var(--text); overflow-x:hidden;
+  background-image:radial-gradient(ellipse at 20% 0%,rgba(42,123,255,.12),transparent 50%),
+                   radial-gradient(ellipse at 80% 100%,rgba(0,217,126,.08),transparent 50%);
+  background-attachment:fixed;
+}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit;outline:none}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ============ AUTH ============ */
+.auth-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:24px;position:relative;overflow:hidden;
+}
+.auth-screen::before{
+  content:'';position:absolute;width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(42,123,255,.25),transparent 70%);
+  top:-200px;right:-150px;animation:float 8s ease-in-out infinite;
+}
+.auth-screen::after{
+  content:'';position:absolute;width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,217,126,.18),transparent 70%);
+  bottom:-150px;left:-120px;animation:float 10s ease-in-out infinite reverse;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(30px)}}
+.auth-card{
+  width:100%;max-width:420px;background:rgba(13,21,36,.85);
+  backdrop-filter:blur(20px);border:1px solid var(--border);
+  border-radius:24px;padding:32px 26px;position:relative;z-index:2;
+  box-shadow:var(--shadow);
+}
+.auth-logo{text-align:center;font-size:28px;font-weight:800;margin-bottom:4px;
+  background:linear-gradient(135deg,var(--blue),var(--green));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.auth-tag{text-align:center;color:var(--muted);font-size:13px;margin-bottom:24px}
+.auth-tabs{display:flex;background:var(--bg2);border-radius:14px;padding:4px;margin-bottom:22px}
+.auth-tab{flex:1;padding:11px;border-radius:10px;font-weight:600;font-size:14px;
+  color:var(--muted);transition:.3s}
+.auth-tab.active{background:linear-gradient(135deg,var(--blue),var(--blue2));
+  color:#fff;box-shadow:0 4px 14px rgba(42,123,255,.4)}
+.auth-form{display:flex;flex-direction:column;gap:12px}
+.field{position:relative}
+.field input,.field select{
+  width:100%;padding:14px 16px;background:var(--bg2);
+  border:1.5px solid var(--border);border-radius:12px;color:var(--text);
+  font-size:14px;transition:.25s;
+}
+.field input:focus,.field select:focus{border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(42,123,255,.15)}
+.field input::placeholder{color:#4a5b75}
+.btn{
+  padding:14px;border-radius:12px;font-weight:700;font-size:15px;
+  transition:.25s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;
+  box-shadow:0 6px 20px rgba(42,123,255,.35);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(42,123,255,.5)}
+.btn-green{
+  background:linear-gradient(135deg,var(--green),var(--green2));color:#04120b;
+  box-shadow:0 6px 20px rgba(0,217,126,.3);
+}
+.btn-green:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(0,217,126,.45)}
+.btn-ghost{background:var(--card2);border:1px solid var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--blue)}
+.auth-switch{text-align:center;margin-top:16px;font-size:13px;color:var(--muted)}
+.auth-switch span{color:var(--blue);font-weight:700;cursor:pointer}
+.auth-msg{padding:10px 14px;border-radius:10px;font-size:13px;text-align:center;margin-top:8px}
+.auth-msg.err{background:rgba(255,77,94,.12);color:var(--danger);border:1px solid rgba(255,77,94,.3)}
+.auth-msg.ok{background:rgba(0,217,126,.12);color:var(--green);border:1px solid rgba(0,217,126,.3)}
+
+/* ============ APP ============ */
+.main-app{max-width:520px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:84px}
+.app-header{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;
+  justify-content:space-between;padding:14px 18px;
+  background:rgba(5,8,16,.85);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.logo{font-size:19px;font-weight:800;
+  background:linear-gradient(135deg,var(--blue),var(--green));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.header-right{display:flex;align-items:center;gap:10px}
+.lang-switcher{display:flex;gap:2px;background:var(--bg2);border-radius:10px;padding:3px;border:1px solid var(--border)}
+.lang-btn{padding:5px 7px;border-radius:7px;font-size:14px;transition:.2s;opacity:.55}
+.lang-btn.active{background:var(--blue);opacity:1;transform:scale(1.08)}
+.header-avatar{
+  width:38px;height:38px;border-radius:50%;border:2px solid var(--blue);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:var(--card2);overflow:hidden;cursor:pointer;flex-shrink:0;
+}
+.header-avatar img{width:100%;height:100%;object-fit:cover}
+
+/* Pages */
+.page{display:none;padding:18px;animation:fadeUp .35s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Hero */
+.hero{
+  background:linear-gradient(135deg,rgba(42,123,255,.18),rgba(0,217,126,.1));
+  border:1px solid var(--border);border-radius:20px;padding:26px 22px;
+  position:relative;overflow:hidden;margin-bottom:18px;
+}
+.hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(42,123,255,.3),transparent 70%);
+  top:-80px;right:-60px;}
+.hero h1{font-size:22px;font-weight:800;margin-bottom:8px;position:relative}
+.hero p{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:18px;position:relative}
+.hero .btn{position:relative;width:fit-content;padding:12px 26px}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:16px;text-align:center;position:relative;overflow:hidden;
+}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--blue),var(--green));}
+.stat-value{font-size:22px;font-weight:800;color:var(--green);margin-bottom:4px;
+  font-variant-numeric:tabular-nums}
+.stat-label{font-size:12px;color:var(--muted)}
+
+/* Section title */
+.section-title{font-size:17px;font-weight:800;margin:22px 0 14px;
+  display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';width:4px;height:18px;border-radius:2px;
+  background:linear-gradient(180deg,var(--blue),var(--green))}
+
+/* Features */
+.features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.feature-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:16px;transition:.25s;
+}
+.feature-card:hover{border-color:var(--blue);transform:translateY(-3px)}
+.feature-icon{font-size:24px;margin-bottom:10px}
+.feature-title{font-size:14px;font-weight:700;margin-bottom:5px}
+.feature-desc{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* Plans */
+.plans-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.plan-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:18px 14px;text-align:center;transition:.25s;position:relative;overflow:hidden;
+}
+.plan-card:hover{border-color:var(--green);transform:translateY(-4px);
+  box-shadow:0 8px 24px rgba(0,217,126,.15)}
+.plan-amount{font-size:22px;font-weight:800;color:var(--text);margin-bottom:6px}
+.plan-profit{font-size:17px;font-weight:800;color:var(--green);margin-bottom:14px}
+.plan-profit span{font-size:11px;color:var(--muted);font-weight:500}
+.plan-card .btn{width:100%;padding:10px;font-size:13px}
+
+/* Robot */
+.robot-wrap{display:flex;justify-content:center;margin:10px 0 20px;position:relative}
+.robot-wrap::before{
+  content:'';position:absolute;width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(42,123,255,.25),transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);animation:pulseGlow 3s ease-in-out infinite;
+}
+@keyframes pulseGlow{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(1)}
+  50%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}}
+.robot{width:180px;height:216px;position:relative;animation:robotFloat 3s ease-in-out infinite}
+@keyframes robotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.robot-eye{animation:blink 4s infinite;transform-origin:center}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.robot-chest{animation:chestPulse 1.5s ease-in-out infinite}
+@keyframes chestPulse{0%,100%{opacity:.6;r:12}50%{opacity:1;r:15}}
+.robot-antenna{animation:antennaBlink 2s infinite}
+@keyframes antennaBlink{0%,100%{opacity:1}50%{opacity:.3}}
+.ai-status{
+  text-align:center;font-size:13px;color:var(--green);font-weight:600;
+  padding:10px;background:rgba(0,217,126,.08);border-radius:12px;
+  border:1px solid rgba(0,217,126,.2);margin-bottom:18px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.ai-dots{display:inline-flex;gap:3px}
+.ai-dots span{width:5px;height:5px;border-radius:50%;background:var(--green);
+  animation:dotBounce 1.4s infinite}
+.ai-dots span:nth-child(2){animation-delay:.2s}
+.ai-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dotBounce{0%,60%,100%{transform:translateY(0);opacity:.4}
+  30%{transform:translateY(-5px);opacity:1}}
+
+/* Chart */
+.chart-card{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:16px;margin-bottom:18px;
+}
+.chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.chart-title{font-size:13px;font-weight:700;color:var(--muted)}
+.chart-price{font-size:18px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+.chart-price.down{color:var(--danger)}
+#candleChart{width:100%;height:220px;display:block;border-radius:10px}
+.trade-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+
+/* Wallet */
+.balance-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.balance-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:16px;position:relative;overflow:hidden;
+}
+.balance-card.main{grid-column:1/-1;
+  background:linear-gradient(135deg,rgba(42,123,255,.2),rgba(0,217,126,.12));
+  border-color:rgba(42,123,255,.4)}
+.balance-card.main::before{content:'';position:absolute;width:160px;height:160px;
+  border-radius:50%;background:radial-gradient(circle,rgba(0,217,126,.25),transparent 70%);
+  top:-60px;right:-40px}
+.balance-label{font-size:12px;color:var(--muted);margin-bottom:6px;position:relative}
+.balance-value{font-size:24px;font-weight:800;position:relative;font-variant-numeric:tabular-nums}
+.balance-value.green{color:var(--green)}
+.balance-value.blue{color:var(--blue)}
+.balance-sub{font-size:11px;color:var(--muted);margin-top:4px;position:relative}
+
+/* Networks */
+.networks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.net-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:14px;text-align:center;cursor:pointer;transition:.25s;
+}
+.net-card:hover{border-color:var(--blue);transform:translateY(-3px)}
+.net-card.selected{border-color:var(--green);box-shadow:0 0 0 2px rgba(0,217,126,.3)}
+.net-name{font-size:12px;font-weight:700;margin-bottom:10px;color:var(--blue)}
+.qr-box{width:130px;height:130px;margin:0 auto 10px;background:#fff;border-radius:10px;
+  padding:6px;display:flex;align-items:center;justify-content:center}
+.qr-box img,.qr-box canvas{max-width:100%;max-height:100%}
+.net-addr{font-size:10px;color:var(--muted);word-break:break-all;font-family:monospace;
+  margin-bottom:8px;line-height:1.4}
+.net-copy{font-size:11px;padding:6px 12px;border-radius:8px;background:var(--card2);
+  border:1px solid var(--border);color:var(--blue);font-weight:600;transition:.2s;width:100%}
+.net-copy:hover{background:var(--blue);color:#fff}
+
+/* Deposit form */
+.deposit-form{background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:18px;margin-top:18px}
+.deposit-form h3{font-size:15px;font-weight:700;margin-bottom:14px}
+.deposit-form .field{margin-bottom:12px}
+.deposit-form label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.note{font-size:11px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.5}
+
+/* Recent deposits */
+.deposit-item{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:12px 14px;display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:8px;font-size:13px;
+}
+.deposit-item .amt{font-weight:800;color:var(--green)}
+.deposit-item .meta{font-size:11px;color:var(--muted)}
+.badge{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.badge.pending{background:rgba(255,180,0,.15);color:#ffb400}
+.badge.confirmed{background:rgba(0,217,126,.15);color:var(--green)}
+
+/* Profile */
+.profile-head{text-align:center;padding:20px 0}
+.profile-avatar{
+  width:100px;height:100px;border-radius:50%;margin:0 auto 14px;
+  border:3px solid var(--blue);overflow:hidden;position:relative;
+  background:var(--card2);display:flex;align-items:center;justify-content:center;
+  font-size:40px;box-shadow:0 0 30px rgba(42,123,255,.3);
+}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-name{font-size:19px;font-weight:800;margin-bottom:4px}
+.profile-email{font-size:13px;color:var(--muted)}
+.info-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 16px;background:var(--card);border:1px solid var(--border);
+  border-radius:12px;margin-bottom:8px;font-size:14px;
+}
+.info-row .k{color:var(--muted);font-size:13px}
+.info-row .v{font-weight:700}
+.upload-btn{position:relative;overflow:hidden;display:inline-block}
+.upload-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* Support */
+.support-card{
+  background:linear-gradient(135deg,rgba(42,123,255,.15),rgba(0,217,126,.08));
+  border:1px solid var(--border);border-radius:18px;padding:20px;text-align:center;
+  margin-top:18px;
+}
+.support-card h3{font-size:16px;font-weight:800;margin-bottom:6px}
+.support-card p{font-size:13px;color:var(--muted);margin-bottom:14px}
+.support-link{
+  display:inline-flex;align-items:center;gap:8px;padding:12px 22px;
+  border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--blue2));
+  color:#fff;font-weight:700;font-size:14px;text-decoration:none;
+  box-shadow:0 6px 20px rgba(42,123,255,.35);transition:.25s;
+}
+.support-link:hover{transform:translateY(-2px)}
+
+/* Bottom Nav */
+.bottom-nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:520px;display:flex;justify-content:space-around;
+  background:rgba(10,16,28,.92);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);padding:8px 6px 10px;z-index:60;
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 4px;border-radius:12px;color:var(--muted);transition:.25s;
+  font-size:10px;font-weight:600;
+}
+.nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:.25s}
+.nav-btn.active{color:var(--blue)}
+.nav-btn.active svg{stroke:var(--blue);transform:translateY(-2px) scale(1.1);
+  filter:drop-shadow(0 0 6px rgba(42,123,255,.6))}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--card2);border:1px solid var(--green);color:var(--green);
+  padding:12px 22px;border-radius:12px;font-size:13px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.3s;z-index:200;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:90%;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--danger);color:var(--danger)}
+
+@media(max-width:380px){
+  .plans-grid,.features-grid{grid-template-columns:1fr}
+  .networks-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">Europe 🇪🇺</div>
+    <div class="auth-tag" data-i18n="tagline">Smart Investment & Trading Platform</div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" data-i18n="login">Login</button>
+      <button class="auth-tab" id="tabRegister" data-i18n="register">Register</button>
+    </div>
+
+    <!-- Login form -->
+    <form class="auth-form" id="loginForm">
+      <div class="field"><input type="email" id="loginEmail" data-i18n-ph="email" placeholder="Email" required></div>
+      <div class="field"><input type="password" id="loginPassword" data-i18n-ph="password" placeholder="Password" required></div>
+      <button type="submit" class="btn btn-primary" data-i18n="login">Login</button>
+    </form>
+
+    <!-- Register form -->
+    <form class="auth-form hidden" id="registerForm">
+      <div class="field"><input type="text" id="regUsername" data-i18n-ph="username" placeholder="Username" required></div>
+      <div class="field"><input type="email" id="regEmail" data-i18n-ph="email" placeholder="Email" required></div>
+      <div class="field"><input type="tel" id="regPhone" data-i18n-ph="phone" placeholder="Phone" required></div>
+      <div class="field"><input type="password" id="regPassword" data-i18n-ph="password" placeholder="Password" required></div>
+      <div class="field"><input type="password" id="regConfirm" data-i18n-ph="confirmPassword" placeholder="Confirm Password" required></div>
+      <button type="submit" class="btn btn-green" data-i18n="createAccount">Create Account</button>
+    </form>
+
+    <div id="authMsg" class="auth-msg hidden"></div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="mainApp" class="main-app hidden">
+  <header class="app-header">
+    <div class="logo">Europe 🇪🇺</div>
+    <div class="header-right">
+      <div class="lang-switcher" id="langSwitcher">
+        <button class="lang-btn" data-lang="ar">🇸🇦</button>
+        <button class="lang-btn" data-lang="en">🇬🇧</button>
+        <button class="lang-btn" data-lang="ru">🇷🇺</button>
+        <button class="lang-btn" data-lang="tr">🇹🇷</button>
+        <button class="lang-btn" data-lang="de">🇩🇪</button>
+      </div>
+      <div class="header-avatar" id="headerAvatar" onclick="goPage('profile')">👤</div>
+    </div>
+  </header>
+
+  <main class="app-content">
+
+    <!-- ===== HOME ===== -->
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <h1 data-i18n="heroTitle">Invest Safely with Europe 🇪🇺</h1>
+        <p data-i18n="heroSubtitle">AI-powered smart trading platform with guaranteed daily profits</p>
+        <button class="btn btn-primary" onclick="goPage('invest')" data-i18n="getStarted">Get Started</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="statInvestors">0</div>
+          <div class="stat-label" data-i18n="investorsLabel">Active Investors</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statVolume">0</div>
+          <div class="stat-label" data-i18n="volumeLabel">Trading Volume</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">180+</div>
+          <div class="stat-label" data-i18n="countriesLabel">Countries</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">24/7</div>
+          <div class="stat-label" data-i18n="supportLabel">Support</div>
+        </div>
+      </div>
+
+      <div class="section-title" data-i18n="featuresTitle">Why Choose Europe?</div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <div class="feature-title" data-i18n="feature1Title">AI Trading</div>
+          <div class="feature-desc" data-i18n="feature1Desc">Advanced algorithms analyze the market and trade for you</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💰</div>
+          <div class="feature-title" data-i18n="feature2Title">Daily Profits</div>
+          <div class="feature-desc" data-i18n="feature2Desc">Receive your daily profits regularly and guaranteed</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <div class="feature-title" data-i18n="feature3Title">Multi-Network Deposit</div>
+          <div class="feature-desc" data-i18n="feature3Desc">Pay with any currency on any network easily</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <div class="feature-title" data-i18n="feature4Title">Security & Protection</div>
+          <div class="feature-desc" data-i18n="feature4Desc">Advanced encryption and full protection of your funds</div>
+        </div>
+      </div>
+
+      <div class="support-card">
+        <h3 data-i18n="supportTitle">Support Team</h3>
+        <p data-i18n="supportDesc">Contact us for inquiries or investment activation</p>
+        <a id="supportLink" class="support-link" target="_blank" rel="noopener">
+          💬 <span data-i18n="contactSupport">Contact Support</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== TRADING ===== -->
+    <section id="page-trading" class="page">
+      <div class="section-title" data-i18n="tradingTitle">AI Trading</div>
+
+      <!-- Robot -->
+      <div class="robot-wrap">
+        <svg class="robot" viewBox="0 0 200 240">
+          <line x1="100" y1="24" x2="100" y2="52" stroke="#2a7bff" stroke-width="4" stroke-linecap="round"/>
+          <circle class="robot-antenna" cx="100" cy="16" r="9" fill="#00d97e"/>
+          <rect x="48" y="52" width="104" height="82" rx="22" fill="#0d1524" stroke="#2a7bff" stroke-width="3"/>
+          <circle class="robot-eye" cx="76" cy="90" r="13" fill="#00d97e"/>
+          <circle class="robot-eye" cx="124" cy="90" r="13" fill="#00d97e"/>
+          <circle cx="76" cy="90" r="5" fill="#050810"/>
+          <circle cx="124" cy="90" r="5" fill="#050810"/>
+          <rect x="78" y="112" width="44" height="6" rx="3" fill="#2a7bff"/>
+          <rect x="58" y="144" width="84" height="72" rx="18" fill="#0d1524" stroke="#2a7bff" stroke-width="3"/>
+          <circle class="robot-chest" cx="100" cy="180" r="13" fill="#00d97e"/>
+          <rect x="40" y="158" width="14" height="42" rx="7" fill="#0d1524" stroke="#2a7bff" stroke-width="3"/>
+          <rect x="146" y="158" width="14" height="42" rx="7" fill="#0d1524" stroke="#2a7bff" stroke-width="3"/>
+        </svg>
+      </div>
+
+      <div class="ai-status">
+        <span data-i18n="robotStatus">AI is analyzing the market</span>
+        <span class="ai-dots"><span></span><span></span><span></span></span>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <div class="chart-title" data-i18n="chartTitle">Live Chart</div>
+          <div class="chart-price" id="chartPrice">$100.00</div>
+        </div>
+        <canvas id="candleChart"></canvas>
+      </div>
+
+      <div class="trade-actions">
+        <button class="btn btn-green" onclick="demoTrade('buy')" data-i18n="buy">Buy</button>
+        <button class="btn btn-ghost" onclick="demoTrade('sell')" style="border-color:var(--danger);color:var(--danger)" data-i18n="sell">Sell</button>
+      </div>
+
+      <div class="info-row">
+        <span class="k" data-i18n="aiTradingTitle">Smart Trading Robot</span>
+        <span class="v" style="color:var(--green)">● ONLINE</span>
+      </div>
+      <p class="note" data-i18n="aiTradingDesc">AI analyzes markets 24/7 for optimal profits</p>
+    </section>
+
+    <!-- ===== INVEST ===== -->
+    <section id="page-invest" class="page">
+      <div class="section-title" data-i18n="investTitle">Investment Plans</div>
+      <p class="note" style="text-align:start;margin-bottom:16px" data-i18n="investSubtitle">Choose the right plan and start daily profits</p>
+      <div class="plans-grid" id="plansGrid"></div>
+    </section>
+
+    <!-- ===== WALLET ===== -->
+    <section id="page-wallet" class="page">
+      <div class="section-title" data-i18n="walletTitle">Wallet</div>
+
+      <div class="balance-grid">
+        <div class="balance-card main">
+          <div class="balance-label" data-i18n="balance">Current Balance</div>
+          <div class="balance-value" id="wBalance">$0.00</div>
+          <div class="balance-sub">USDT</div>
+        </div>
+        <div class="balance-card">
+          <div class="balance-label" data-i18n="todayProfit">Today's Profit</div>
+          <div class="balance-value green" id="wToday">$0.00</div>
+        </div>
+        <div class="balance-card">
+          <div class="balance-label" data-i18n="yesterdayProfit">Yesterday's Profit</div>
+          <div class="balance-value green" id="wYesterday">$0.00</div>
+        </div>
+        <div class="balance-card" style="grid-column:1/-1">
+          <div class="balance-label" data-i18n="totalProfit">Total Profit</div>
+          <div class="balance-value blue" id="wTotal">$0.00</div>
+        </div>
+      </div>
+
+      <div class="section-title" data-i18n="depositTitle">Deposit</div>
+      <p class="note" style="text-align:start;margin-bottom:14px" data-i18n="depositSubtitle">Choose a network and send the amount to the address</p>
+      <div class="networks-grid" id="networksGrid"></div>
+
+      <div class="deposit-form">
+        <h3 data-i18n="confirmDeposit">Confirm Deposit</h3>
+        <div class="field">
+          <label data-i18n="selectNetwork">Select Network</label>
+          <select id="depositNetwork"></select>
+        </div>
+        <div class="field">
+          <label data-i18n="amount">Amount (USDT)</label>
+          <input type="number" id="depositAmount" min="1" placeholder="100">
+        </div>
+        <div class="field">
+          <label data-i18n="txidLabel">Transaction ID (TXID)</label>
+          <input type="text" id="depositTxid" data-i18n-ph="txidPlaceholder" placeholder="Enter transaction ID">
+        </div>
+        <button class="btn btn-green" style="width:100%" onclick="submitDeposit()" data-i18n="confirmDeposit">Confirm Deposit</button>
+        <p class="note" data-i18n="depositNote">Deposits are verified by our team within minutes</p>
+      </div>
+
+      <div class="section-title" style="margin-top:24px" data-i18n="recentDeposits">Recent Deposits</div>
+      <div id="depositsList"></div>
+    </section>
+
+    <!-- ===== PROFILE ===== -->
+    <section id="page-profile" class="page">
+      <div class="profile-head">
+        <div class="profile-avatar" id="profileAvatar">👤</div>
+        <div class="profile-name" id="profileName">—</div>
+        <div class="profile-email" id="profileEmail">—</div>
+      </div>
+
+      <div style="text-align:center;margin-bottom:18px">
+        <label class="btn btn-ghost upload-btn" style="padding:10px 20px;font-size:13px;display:inline-flex">
+          📷 <span data-i18n="changePhoto">Change Photo</span>
+          <input type="file" accept="image/*" id="photoInput">
+        </label>
+      </div>
+
+      <div class="info-row">
+        <span class="k" data-i18n="username">Username</span>
+        <span class="v" id="pUsername">—</span>
+      </div>
+      <div class="info-row">
+        <span class="k" data-i18n="phone">Phone</span>
+        <span class="v" id="pPhone">—</span>
+      </div>
+      <div class="info-row">
+        <span class="k" data-i18n="memberSince">Member Since</span>
+        <span class="v" id="pJoined">—</span>
+      </div>
+      <div class="info-row">
+        <span class="k" data-i18n="accountStatus">Account Status</span>
+        <span class="v" style="color:var(--green)" data-i18n="verified">Verified</span>
+      </div>
+
+      <button class="btn btn-ghost" style="width:100%;margin-top:18px;border-color:var(--danger);color:var(--danger)" onclick="logout()" data-i18n="logout">Logout</button>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="home" onclick="goPage('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9v9a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></svg>
+      <span data-i18n="home">Home</span>
+    </button>
+    <button class="nav-btn" data-page="trading" onclick="goPage('trading')">
+      <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M21 7v5h-5"/></svg>
+      <span data-i18n="trading">Trading</span>
+    </button>
+    <button class="nav-btn" data-page="invest" onclick="goPage('invest')">
+      <svg viewBox="0 0 24 24"><path d="M12 2v20M17 7H9a3 3 0 000 6h6a3 3 0 010 6H7"/></svg>
+      <span data-i18n="invest">Invest</span>
+    </button>
+    <button class="nav-btn" data-page="wallet" onclick="goPage('wallet')">
+      <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM17 12h.01"/></svg>
+      <span data-i18n="wallet">Wallet</span>
+    </button>
+    <button class="nav-btn" data-page="profile" onclick="goPage('profile')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+      <span data-i18n="profile">Profile</span>
+    </button>
+  </nav>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* =========================================================
+   CONFIG — عدّل هذه القيم حسب حاجتك
+   ========================================================= */
+const SUPPORT_URL = 'https://t.me/EuropeSupport'; // ← ضع حساب فريق الدعم هنا
+
+const PLANS = [
+  {amount:100, profit:5}, {amount:200, profit:10}, {amount:300, profit:20},
+  {amount:600, profit:40}, {amount:900, profit:60}, {amount:1200, profit:90},
+  {amount:1500, profit:120}, {amount:1800, profit:150}, {amount:2100, profit:180},
+  {amount:2400, profit:210}, {amount:2700, profit:240}, {amount:3000, profit:270},
+  {amount:5000, profit:490}, {amount:6000, profit:540}, {amount:9000, profit:810}
+];
+
+const NETWORKS = [
+  {id:'bep20', name:'USDT BEP20', addr:'0xaf5EE409B0B1f958C2d15190FF72411f982E1c9a'},
+  {id:'trc20', name:'USDT TRC20', addr:'TMPNRgMzDccPc7DCYZJK5HF7BqmTKZHAZ1'},
+  {id:'sol', name:'USDT SOL', addr:'FgYJpd7RHd7QhGPq4w7foniCiwYBXj7HaBwVpiYUvdyA'},
+  {id:'polygon', name:'USDT Polygon', addr:'0xaf5EE409B0B1f958C2d15190FF72411f982E1c9a'},
+  {id:'brc20', name:'USDT BRC20', addr:'bc1qk0jjfqh698etwm056u3ht7lucqvnan6zlsa885'},
+  {id:'erc20', name:'USDT ERC20', addr:'0xaf5EE409B0B1f958C2d15190FF72411f982E1c9a'},
+  {id:'avax', name:'USDT AVAX C-CHAIN', addr:'0xaf5EE409B0B1f958C2d15190FF72411f982E1c9a'}
+];
+
+/* =========================================================
+   TRANSLATIONS
+   ========================================================= */
+const T = {
+ar:{
+ appName:"Europe 🇪🇺", tagline:"منصة الاستثمار والتداول الذكية",
+ home:"الرئيسية", trading:"التداول", invest:"الاستثمار", wallet:"المحفظة", profile:"حسابي",
+ login:"تسجيل الدخول", register:"إنشاء حساب", createAccount:"إنشاء حساب جديد",
+ alreadyAccount:"لديك حساب بالفعل؟", noAccount:"ليس لديك حساب؟",
+ username:"اسم المستخدم", email:"البريد الإلكتروني", password:"كلمة المرور",
+ phone:"رقم الهاتف", confirmPassword:"تأكيد كلمة المرور",
+ welcomeBack:"مرحباً بعودتك", joinNow:"انضم إلينا الآن",
+ authSubtitle:"استثمر بذكاء مع الذكاء الاصطناعي",
+ heroTitle:"استثمر بأمان مع Europe 🇪🇺",
+ heroSubtitle:"منصة تداول ذكية بالذكاء الاصطناعي مع أرباح يومية مضمونة",
+ getStarted:"ابدأ الآن", investorsLabel:"مستثمر نشط", volumeLabel:"حجم التداول",
+ countriesLabel:"دولة", supportLabel:"دعم 24/7",
+ featuresTitle:"لماذا تختار Europe؟",
+ feature1Title:"تداول بالذكاء الاصطناعي", feature1Desc:"خوارزميات متقدمة تحلل السوق وتتداول نيابة عنك",
+ feature2Title:"أرباح يومية", feature2Desc:"احصل على أرباحك اليومية بشكل منتظم ومضمون",
+ feature3Title:"إيداع متعدد الشبكات", feature3Desc:"ادفع بأي عملة وعلى أي شبكة بسهولة",
+ feature4Title:"حماية وأمان", feature4Desc:"تشفير متقدم وحماية كاملة لأموالك",
+ tradingTitle:"التداول بالذكاء الاصطناعي", aiTradingTitle:"روبوت التداول الذكي",
+ aiTradingDesc:"يقوم الذكاء الاصطناعي بتحليل الأسواق على مدار الساعة لتحقيق أفضل الأرباح",
+ liveMarket:"السوق المباشر", robotStatus:"الذكاء الاصطناعي يحلل السوق",
+ buy:"شراء", sell:"بيع",
+ investTitle:"خطط الاستثمار", investSubtitle:"اختر الخطة المناسبة وابدأ الربح اليومي",
+ planAmount:"مبلغ الاستثمار", planProfit:"الربح اليومي", daily:"يومياً",
+ investNow:"استثمر الآن",
+ walletTitle:"المحفظة", balance:"الرصيد الحالي", todayProfit:"ربح اليوم",
+ yesterdayProfit:"ربح الأمس", totalProfit:"مجموع الأرباح",
+ depositTitle:"الإيداع", depositSubtitle:"اختر الشبكة وأرسل المبلغ إلى العنوان",
+ address:"عنوان الإيداع", copyAddress:"نسخ", copied:"تم النسخ!",
+ amount:"المبلغ (USDT)", txidLabel:"رقم العملية (TXID)", txidPlaceholder:"أدخل رقم المعاملة",
+ confirmDeposit:"تأكيد الإيداع", depositNote:"سيتم التحقق من الإيداع من قبل فريقنا خلال دقائق",
+ depositSuccess:"تم تأكيد الإيداع بنجاح!",
+ profileTitle:"الملف الشخصي", uploadPhoto:"رفع صورة", changePhoto:"تغيير الصورة",
+ memberSince:"عضو منذ", accountStatus:"حالة الحساب", verified:"موثق", logout:"تسجيل الخروج",
+ supportTitle:"فريق الدعم", supportDesc:"تواصل معنا للاستفسار أو تفعيل الاستثمار",
+ contactSupport:"تواصل مع الدعم",
+ emailExists:"البريد الإلكتروني مسجل مسبقاً", invalidCredentials:"بيانات الدخول غير صحيحة",
+ fillAll:"يرجى ملء جميع الحقول", passwordMismatch:"كلمات المرور غير متطابقة",
+ welcomeUser:"مرحباً", plans:"الخطط", deposit:"إيداع", withdraw:"سحب", networks:"الشبكات",
+ insufficientBalance:"الرصيد غير كافٍ", investSuccess:"تم الاستثمار بنجاح!",
+ selectNetwork:"اختر الشبكة", priceLabel:"السعر", chartTitle:"الرسم البياني المباشر",
+ recentDeposits:"الإيداعات الأخيرة", noDeposits:"لا توجد إيداعات بعد",
+ adminNote:"ملاحظة: يتم التحقق من الإيداعات يدوياً"
+},
+en:{
+ appName:"Europe 🇪🇺", tagline:"Smart Investment & Trading Platform",
+ home:"Home", trading:"Trading", invest:"Invest", wallet:"Wallet", profile:"Profile",
+ login:"Login", register:"Register", createAccount:"Create Account",
+ alreadyAccount:"Already have an account?", noAccount:"Don't have an account?",
+ username:"Username", email:"Email", password:"Password",
+ phone:"Phone Number", confirmPassword:"Confirm Password",
+ welcomeBack:"Welcome Back", joinNow:"Join Us Now",
+ authSubtitle:"Invest smartly with AI",
+ heroTitle:"Invest Safely with Europe 🇪🇺",
+ heroSubtitle:"AI-powered smart trading platform with guaranteed daily profits",
+ getStarted:"Get Started", investorsLabel:"Active Investors", volumeLabel:"Trading Volume",
+ countriesLabel:"Countries", supportLabel:"24/7 Support",
+ featuresTitle:"Why Choose Europe?",
+ feature1Title:"AI Trading", feature1Desc:"Advanced algorithms analyze the market and trade for you",
+ feature2Title:"Daily Profits", feature2Desc:"Receive your daily profits regularly and guaranteed",
+ feature3Title:"Multi-Network Deposit", feature3Desc:"Pay with any currency on any network easily",
+ feature4Title:"Security & Protection", feature4Desc:"Advanced encryption and full protection of your funds",
+ tradingTitle:"AI Trading", aiTradingTitle:"Smart Trading Robot",
+ aiTradingDesc:"AI analyzes markets 24/7 for optimal profits",
+ liveMarket:"Live Market", robotStatus:"AI is analyzing the market",
+ buy:"Buy", sell:"Sell",
+ investTitle:"Investment Plans", investSubtitle:"Choose the right plan and start daily profits",
+ planAmount:"Investment Amount", planProfit:"Daily Profit", daily:"Daily",
+ investNow:"Invest Now",
+ walletTitle:"Wallet", balance:"Current Balance", todayProfit:"Today's Profit",
+ yesterdayProfit:"Yesterday's Profit", totalProfit:"Total Profit",
+ depositTitle:"Deposit", depositSubtitle:"Choose a network and send the amount to the address",
+ address:"Deposit Address", copyAddress:"Copy", copied:"Copied!",
+ amount:"Amount (USDT)", txidLabel:"Transaction ID (TXID)", txidPlaceholder:"Enter transaction ID",
+ confirmDeposit:"Confirm Deposit", depositNote:"Deposits are verified by our team within minutes",
+ depositSuccess:"Deposit confirmed successfully!",
+ profileTitle:"Profile", uploadPhoto:"Upload Photo", changePhoto:"Change Photo",
+ memberSince:"Member Since", accountStatus:"Account Status", verified:"Verified", logout:"Logout",
+ supportTitle:"Support Team", supportDesc:"Contact us for inquiries or investment activation",
+ contactSupport:"Contact Support",
+ emailExists:"Email already registered", invalidCredentials:"Invalid login credentials",
+ fillAll:"Please fill all fields", passwordMismatch:"Passwords do not match",
+ welcomeUser:"Welcome", plans:"Plans", deposit:"Deposit", withdraw:"Withdraw", networks:"Networks",
+ insufficientBalance:"Insufficient balance", investSuccess:"Investment successful!",
+ selectNetwork:"Select Network", priceLabel:"Price", chartTitle:"Live Chart",
+ recentDeposits:"Recent Deposits", noDeposits:"No deposits yet",
+ adminNote:"Note: Deposits are verified manually"
+},
+ru:{
+ appName:"Europe 🇪🇺", tagline:"Умная платформа для инвестиций и торговли",
+ home:"Главная", trading:"Торговля", invest:"Инвестиции", wallet:"Кошелёк", profile:"Профиль",
+ login:"Войти", register:"Регистрация", createAccount:"Создать аккаунт",
+ alreadyAccount:"Уже есть аккаунт?", noAccount:"Нет аккаунта?",
+ username:"Имя пользователя", email:"Эл. почта", password:"Пароль",
+ phone:"Номер телефона", confirmPassword:"Подтвердите пароль",
+ welcomeBack:"С возвращением", joinNow:"Присоединяйтесь",
+ authSubtitle:"Инвестируйте с умом с помощью ИИ",
+ heroTitle:"Инвестируйте безопасно с Europe 🇪🇺",
+ heroSubtitle:"Умная торговая платформа на базе ИИ с гарантированной ежедневной прибылью",
+ getStarted:"Начать", investorsLabel:"Активных инвесторов", volumeLabel:"Объём торгов",
+ countriesLabel:"Стран", supportLabel:"Поддержка 24/7",
+ featuresTitle:"Почему Europe?",
+ feature1Title:"ИИ-торговля", feature1Desc:"Передовые алгоритмы анализируют рынок и торгуют за вас",
+ feature2Title:"Ежедневная прибыль", feature2Desc:"Получайте ежедневную прибыль регулярно и гарантированно",
+ feature3Title:"Мультисетевой депозит", feature3Desc:"Платите любой валютой в любой сети",
+ feature4Title:"Безопасность", feature4Desc:"Передовое шифрование и полная защита средств",
+ tradingTitle:"ИИ-торговля", aiTradingTitle:"Умный торговый робот",
+ aiTradingDesc:"ИИ анализирует рынки 24/7 для максимальной прибыли",
+ liveMarket:"Живой рынок", robotStatus:"ИИ анализирует рынок",
+ buy:"Купить", sell:"Продать",
+ investTitle:"Инвестиционные планы", investSubtitle:"Выберите подходящий план и начните получать прибыль",
+ planAmount:"Сумма инвестиции", planProfit:"Ежедневная прибыль", daily:"Ежедневно",
+ investNow:"Инвестировать",
+ walletTitle:"Кошелёк", balance:"Текущий баланс", todayProfit:"Прибыль сегодня",
+ yesterdayProfit:"Прибыль вчера", totalProfit:"Общая прибыль",
+ depositTitle:"Депозит", depositSubtitle:"Выберите сеть и отправьте сумму на адрес",
+ address:"Адрес депозита", copyAddress:"Копировать", copied:"Скопировано!",
+ amount:"Сумма (USDT)", txidLabel:"ID транзакции (TXID)", txidPlaceholder:"Введите ID транзакции",
+ confirmDeposit:"Подтвердить депозит", depositNote:"Депозиты проверяются нашей командой в течение нескольких минут",
+ depositSuccess:"Депозит успешно подтверждён!",
+ profileTitle:"Профиль", uploadPhoto:"Загрузить фото", changePhoto:"Изменить фото",
+ memberSince:"Участник с", accountStatus:"Статус аккаунта", verified:"Подтверждён", logout:"Выйти",
+ supportTitle:"Служба поддержки", supportDesc:"Свяжитесь с нами для вопросов или активации инвестиций",
+ contactSupport:"Связаться с поддержкой",
+ emailExists:"Эл. почта уже зарегистрирована", invalidCredentials:"Неверные данные для входа",
+ fillAll:"Пожалуйста, заполните все поля", passwordMismatch:"Пароли не совпадают",
+ welcomeUser:"Добро пожаловать", plans:"Планы", deposit:"Депозит", withdraw:"Вывод", networks:"Сети",
+ insufficientBalance:"Недостаточно средств", investSuccess:"Инвестиция успешна!",
+ selectNetwork:"Выберите сеть", priceLabel:"Цена", chartTitle:"Живой график",
+ recentDeposits:"Последние депозиты", noDeposits:"Депозитов пока нет",
+ adminNote:"Примечание: депозиты проверяются вручную"
+},
+tr:{
+ appName:"Europe 🇪🇺", tagline:"Akıllı Yatırım ve Ticaret Platformu",
+ home:"Ana Sayfa", trading:"Ticaret", invest:"Yatırım", wallet:"Cüzdan", profile:"Profil",
+ login:"Giriş Yap", register:"Kayıt Ol", createAccount:"Hesap Oluştur",
+ alreadyAccount:"Zaten hesabınız var mı?", noAccount:"Hesabınız yok mu?",
+ username:"Kullanıcı Adı", email:"E-posta", password:"Şifre",
+ phone:"Telefon Numarası", confirmPassword:"Şifreyi Onayla",
+ welcomeBack:"Tekrar Hoş Geldiniz", joinNow:"Bize Katılın",
+ authSubtitle:"Yapay zeka ile akıllıca yatırım yapın",
+ heroTitle:"Europe 🇪🇺 ile Güvenle Yatırım Yapın",
+ heroSubtitle:"Garantili günlük kârlarla yapay zeka destekli akıllı ticaret platformu",
+ getStarted:"Başlayın", investorsLabel:"Aktif Yatırımcı", volumeLabel:"İşlem Hacmi",
+ countriesLabel:"Ülke", supportLabel:"7/24 Destek",
+ featuresTitle:"Neden Europe?",
+ feature1Title:"Yapay Zeka Ticareti", feature1Desc:"Gelişmiş algoritmalar piyasayı analiz eder ve sizin için işlem yapar",
+ feature2Title:"Günlük Kâr", feature2Desc:"Günlük kârınızı düzenli ve garantili alın",
+ feature3Title:"Çoklu Ağ Yatırımı", feature3Desc:"Herhangi bir para birimiyle herhangi bir ağda kolayca ödeyin",
+ feature4Title:"Güvenlik", feature4Desc:"Gelişmiş şifreleme ve paranızın tam koruması",
+ tradingTitle:"Yapay Zeka Ticareti", aiTradingTitle:"Akıllı Ticaret Robotu",
+ aiTradingDesc:"Yapay zeka, en iyi kâr için piyasaları 7/24 analiz eder",
+ liveMarket:"Canlı Piyasa", robotStatus:"Yapay zeka piyasayı analiz ediyor",
+ buy:"Al", sell:"Sat",
+ investTitle:"Yatırım Planları", investSubtitle:"Uygun planı seçin ve günlük kâra başlayın",
+ planAmount:"Yatırım Tutarı", planProfit:"Günlük Kâr", daily:"Günlük",
+ investNow:"Şimdi Yatırım Yap",
+ walletTitle:"Cüzdan", balance:"Mevcut Bakiye", todayProfit:"Bugünkü Kâr",
+ yesterdayProfit:"Dünkü Kâr", totalProfit:"Toplam Kâr",
+ depositTitle:"Para Yatırma", depositSubtitle:"Ağı seçin ve tutarı adrese gönderin",
+ address:"Yatırma Adresi", copyAddress:"Kopyala", copied:"Kopyalandı!",
+ amount:"Tutar (USDT)", txidLabel:"İşlem Kimliği (TXID)", txidPlaceholder:"İşlem kimliğini girin",
+ confirmDeposit:"Yatırımı Onayla", depositNote:"Yatırımlar ekibimiz tarafından dakikalar içinde doğrulanır",
+ depositSuccess:"Yatırım başarıyla onaylandı!",
+ profileTitle:"Profil", uploadPhoto:"Fotoğraf Yükle", changePhoto:"Fotoğrafı Değiştir",
+ memberSince:"Üyelik Tarihi", accountStatus:"Hesap Durumu", verified:"Doğrulandı", logout:"Çıkış Yap",
+ supportTitle:"Destek Ekibi", supportDesc:"Sorularınız veya yatırım aktivasyonu için bizimle iletişime geçin",
+ contactSupport:"Destek ile İletişime Geç",
+ emailExists:"E-posta zaten kayıtlı", invalidCredentials:"Geçersiz giriş bilgileri",
+ fillAll:"Lütfen tüm alanları doldurun", passwordMismatch:"Şifreler eşleşmiyor",
+ welcomeUser:"Hoş geldiniz", plans:"Planlar", deposit:"Yatırma", withdraw:"Çekme", networks:"Ağlar",
+ insufficientBalance:"Yetersiz bakiye", investSuccess:"Yatırım başarılı!",
+ selectNetwork:"Ağ Seçin", priceLabel:"Fiyat", chartTitle:"Canlı Grafik",
+ recentDeposits:"Son Yatırmalar", noDeposits:"Henüz yatırım yok",
+ adminNote:"Not: Yatırımlar manuel olarak doğrulanır"
+},
+de:{
+ appName:"Europe 🇪🇺", tagline:"Intelligente Investitions- und Handelsplattform",
+ home:"Start", trading:"Handel", invest:"Investieren", wallet:"Wallet", profile:"Profil",
+ login:"Anmelden", register:"Registrieren", createAccount:"Konto erstellen",
+ alreadyAccount:"Bereits ein Konto?", noAccount:"Noch kein Konto?",
+ username:"Benutzername", email:"E-Mail", password:"Passwort",
+ phone:"Telefonnummer", confirmPassword:"Passwort bestätigen",
+ welcomeBack:"Willkommen zurück", joinNow:"Jetzt beitreten",
+ authSubtitle:"Intelligent investieren mit KI",
+ heroTitle:"Sicher investieren mit Europe 🇪🇺",
+ heroSubtitle:"KI-gestützte Smart-Trading-Plattform mit garantierten täglichen Gewinnen",
+ getStarted:"Jetzt starten", investorsLabel:"Aktive Investoren", volumeLabel:"Handelsvolumen",
+ countriesLabel:"Länder", supportLabel:"24/7 Support",
+ featuresTitle:"Warum Europe?",
+ feature1Title:"KI-Handel", feature1Desc:"Fortschrittliche Algorithmen analysieren den Markt und handeln für Sie",
+ feature2Title:"Tägliche Gewinne", feature2Desc:"Erhalten Sie Ihre täglichen Gewinne regelmäßig und garantiert",
+ feature3Title:"Multi-Netzwerk-Einzahlung", feature3Desc:"Zahlen Sie mit jeder Währung in jedem Netzwerk",
+ feature4Title:"Sicherheit", feature4Desc:"Fortschrittliche Verschlüsselung und vollständiger Schutz Ihrer Gelder",
+ tradingTitle:"KI-Handel", aiTradingTitle:"Intelligenter Handelsroboter",
+ aiTradingDesc:"KI analysiert Märkte rund um die Uhr für optimale Gewinne",
+ liveMarket:"Live-Markt", robotStatus:"KI analysiert den Markt",
+ buy:"Kaufen", sell:"Verkaufen",
+ investTitle:"Investitionspläne", investSubtitle:"Wählen Sie den richtigen Plan und starten Sie tägliche Gewinne",
+ planAmount:"Investitionsbetrag", planProfit:"Täglicher Gewinn", daily:"Täglich",
+ investNow:"Jetzt investieren",
+ walletTitle:"Wallet", balance:"Aktuelles Guthaben", todayProfit:"Heutiger Gewinn",
+ yesterdayProfit:"Gestriger Gewinn", totalProfit:"Gesamtgewinn",
+ depositTitle:"Einzahlung", depositSubtitle:"Wählen Sie ein Netzwerk und senden Sie den Betrag an die Adresse",
+ address:"Einzahlungsadresse", copyAddress:"Kopieren", copied:"Kopiert!",
+ amount:"Betrag (USDT)", txidLabel:"Transaktions-ID (TXID)", txidPlaceholder:"Transaktions-ID eingeben",
+ confirmDeposit:"Einzahlung bestätigen", depositNote:"Einzahlungen werden von unserem Team innerhalb von Minuten überprüft",
+ depositSuccess:"Einzahlung erfolgreich bestätigt!",
+ profileTitle:"Profil", uploadPhoto:"Foto hochladen", changePhoto:"Foto ändern",
+ memberSince:"Mitglied seit", accountStatus:"Kontostatus", verified:"Verifiziert", logout:"Abmelden",
+ supportTitle:"Support-Team", supportDesc:"Kontaktieren Sie uns für Fragen oder Investitionsaktivierung",
+ contactSupport:"Support kontaktieren",
+ emailExists:"E-Mail bereits registriert", invalidCredentials:"Ungültige Anmeldedaten",
+ fillAll:"Bitte alle Felder ausfüllen", passwordMismatch:"Passwörter stimmen nicht überein",
+ welcomeUser:"Willkommen", plans:"Pläne", deposit:"Einzahlung", withdraw:"Auszahlung", networks:"Netzwerke",
+ insufficientBalance:"Unzureichendes Guthaben", investSuccess:"Investition erfolgreich!",
+ selectNetwork:"Netzwerk auswählen", priceLabel:"Preis", chartTitle:"Live-Chart",
+ recentDeposits:"Letzte Einzahlungen", noDeposits:"Noch keine Einzahlungen",
+ adminNote:"Hinweis: Einzahlungen werden manuell überprüft"
+}
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const LANGS = ['ar','en','ru','tr','de'];
+let currentLang = detectLang();
+let users = JSON.parse(localStorage.getItem('eu_users') || '[]');
+let currentUser = null;
+let chartCandles = [];
+let chartPrice = 100;
+
+function detectLang(){
+  const saved = localStorage.getItem('eu_lang');
+  if(saved && LANGS.includes(saved)) return saved;
+  const nav = (navigator.language || 'ar').slice(0,2).toLowerCase();
+  return LANGS.includes(nav) ? nav : 'ar';
+}
+
+function t(key){ return (T[currentLang] && T[currentLang][key]) || T.en[key] || key; }
+
+/* =========================================================
+   I18N
+   ========================================================= */
+function applyLang(lang){
+  currentLang = lang;
+  localStorage.setItem('eu_lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPh);
+  });
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+  renderPlans();
+  renderNetworks();
+  renderDeposits();
+  renderWallet();
+  if(currentUser) renderProfile();
+}
+
+/* =========================================================
+   AUTH
+   ========================================================= */
+function showAuthMsg(msg, type){
+  const el = document.getElementById('authMsg');
+  el.textContent = msg;
+  el.className = 'auth-msg ' + (type === 'ok' ? 'ok' : 'err');
+}
+
+document.getElementById('tabLogin').onclick = () => switchAuth('login');
+document.getElementById('tabRegister').onclick = () => switchAuth('register');
+
+function switchAuth(mode){
+  document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+  document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+  document.getElementById('registerForm').classList.toggle('hidden', mode !== 'register');
+  document.getElementById('authMsg').classList.add('hidden');
+}
+
+document.getElementById('loginForm').onsubmit = (e) => {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPassword').value;
+  const user = users.find(u => u.email === email && u.password === pass);
+  if(!user){ showAuthMsg(t('invalidCredentials'), 'err'); return; }
+  loginUser(user);
+};
+
+document.getElementById('registerForm').onsubmit = (e) => {
+  e.preventDefault();
+  const username = document.getElementById('regUsername').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const phone = document.getElementById('regPhone').value.trim();
+  const pass = document.getElementById('regPassword').value;
+  const confirm = document.getElementById('regConfirm').value;
+
+  if(!username || !email || !phone || !pass || !confirm){ showAuthMsg(t('fillAll'), 'err'); return; }
+  if(pass !== confirm){ showAuthMsg(t('passwordMismatch'), 'err'); return; }
+  if(users.find(u => u.email === email)){ showAuthMsg(t('emailExists'), 'err'); return; }
+
+  const user = {
+    username, email, phone, password: pass,
+    photo: null,
+    balance: 0,
+    todayProfit: 0,
+    yesterdayProfit: 0,
+    totalProfit: 0,
+    deposits: [],
+    investments: [],
+    joined: new Date().toISOString()
+  };
+  users.push(user);
+  saveUsers();
+  loginUser(user);
+};
+
+function loginUser(user){
+  currentUser = user;
+  localStorage.setItem('eu_current', user.email);
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('mainApp').classList.remove('hidden');
+  initApp();
+}
+
+function logout(){
+  localStorage.removeItem('eu_current');
+  currentUser = null;
+  document.getElementById('mainApp').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+  document.getElementById('loginForm').reset();
+  document.getElementById('registerForm').reset();
+  switchAuth('login');
+}
+
+function saveUsers(){
+  localStorage.setItem('eu_users', JSON.stringify(users));
+}
+
+/* =========================================================
+   APP INIT
+   ========================================================= */
+function initApp(){
+  applyLang(currentLang);
+  updateHeaderAvatar();
+  renderWallet();
+  renderProfile();
+  renderDeposits();
+  animateStats();
+  initChart();
+  document.getElementById('supportLink').href = SUPPORT_URL;
+  goPage('home');
+}
+
+function goPage(page){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === page);
+  });
+  if(page === 'wallet') renderWallet();
+  if(page === 'profile') renderProfile();
+  if(page === 'trading') resizeCanvas();
+}
+
+/* =========================================================
+   STATS COUNTER
+   ========================================================= */
+let statsAnimated = false;
+function animateStats(){
+  if(statsAnimated) return;
+  statsAnimated = true;
+  animateNumber(document.getElementById('statInvestors'), 100000, '+', 2000);
+  animateNumber(document.getElementById('statVolume'), 26, 'M+', 2000, '$');
+}
+function animateNumber(el, target, suffix, duration, prefix){
+  prefix = prefix || '';
+  const start = performance.now();
+  function tick(now){
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const val = Math.floor(target * eased);
+    el.textContent = prefix + val.toLocaleString('en-US') + suffix;
+    if(p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* =========================================================
+   PLANS
+   ========================================================= */
+function renderPlans(){
+  const grid = document.getElementById('plansGrid');
+  if(!grid) return;
+  grid.innerHTML = PLANS.map(p => `
+    <div class="plan-card">
+      <div class="plan-amount">$${p.amount.toLocaleString()}</div>
+      <div class="plan-profit">+$${p.profit} <span>${t('daily')}</span></div>
+      <button class="btn btn-green" onclick="investPlan(${p.amount}, ${p.profit})">${t('investNow')}</button>
+    </div>
+  `).join('');
+}
+
+function investPlan(amount, profit){
+  if(!currentUser) return;
+  if(currentUser.balance < amount){
+    showToast(t('insufficientBalance'), true);
+    return;
+  }
+  currentUser.balance -= amount;
+  currentUser.investments.push({amount, profit, date: new Date().toISOString()});
+  currentUser.todayProfit += profit;
+  currentUser.totalProfit += profit;
+  saveUsers();
+  renderWallet();
+  showToast(t('investSuccess'));
+  goPage('wallet');
+}
+
+/* =========================================================
+   WALLET
+   ========================================================= */
+function renderWallet(){
+  if(!currentUser) return;
+  document.getElementById('wBalance').textContent = '$' + currentUser.balance.toFixed(2);
+  document.getElementById('wToday').textContent = '$' + currentUser.todayProfit.toFixed(2);
+  document.getElementById('wYesterday').textContent = '$' + currentUser.yesterdayProfit.toFixed(2);
+  document.getElementById('wTotal').textContent = '$' + currentUser.totalProfit.toFixed(2);
+}
+
+function renderNetworks(){
+  const grid = document.getElementById('networksGrid');
+  if(!grid) return;
+  grid.innerHTML = NETWORKS.map((n, i) => `
+    <div class="net-card" data-net="${n.id}" onclick="selectNetwork('${n.id}')">
+      <div class="net-name">${n.name}</div>
+      <div class="qr-box" id="qr-${n.id}"></div>
+      <div class="net-addr">${n.addr}</div>
+      <button class="net-copy" onclick="event.stopPropagation();copyAddr('${n.addr}')">${t('copyAddress')}</button>
+    </div>
+  `).join('');
+
+  // Generate QR codes
+  NETWORKS.forEach(n => {
+    const box = document.getElementById('qr-' + n.id);
+    if(!box) return;
+    box.innerHTML = '';
+    if(typeof QRCode !== 'undefined'){
+      try{
+        new QRCode(box, {
+          text: n.addr,
+          width: 118,
+          height: 118,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }catch(e){
+        box.textContent = n.addr;
+        box.style.fontSize = '7px';
+        box.style.color = '#000';
+        box.style.padding = '4px';
+      }
+    } else {
+      box.textContent = n.addr;
+      box.style.fontSize = '7px';
+      box.style.color = '#000';
+    }
+  });
+
+  // Populate select
+  const sel = document.getElementById('depositNetwork');
+  if(sel){
+    sel.innerHTML = NETWORKS.map(n => `<option value="${n.id}">${n.name}</option>`).join('');
+  }
+}
+
+function selectNetwork(id){
+  document.querySelectorAll('.net-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.net === id);
+  });
+  const sel = document.getElementById('depositNetwork');
+  if(sel) sel.value = id;
+  const form = document.querySelector('.deposit-form');
+  if(form) form.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function copyAddr(addr){
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(addr).then(() => showToast(t('copied')));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = addr; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast(t('copied'));
+  }
+}
+
+function submitDeposit(){
+  if(!currentUser) return;
+  const network = document.getElementById('depositNetwork').value;
+  const amount = parseFloat(document.getElementById('depositAmount').value);
+  const txid = document.getElementById('depositTxid').value.trim();
+
+  if(!amount || amount <= 0 || !txid){
+    showToast(t('fillAll'), true);
+    return;
+  }
+
+  const net = NETWORKS.find(n => n.id === network);
+  currentUser.deposits.push({
+    amount, txid, network, networkName: net ? net.name : network,
+    date: new Date().toISOString(), status: 'confirmed'
+  });
+  currentUser.balance += amount;
+  saveUsers();
+
+  document.getElementById('depositAmount').value = '';
+  document.getElementById('depositTxid').value = '';
+
+  renderWallet();
+  renderDeposits();
+  showToast(t('depositSuccess'));
+}
+
+function renderDeposits(){
+  const list = document.getElementById('depositsList');
+  if(!list || !currentUser) return;
+  if(currentUser.deposits.length === 0){
+    list.innerHTML = `<p class="note">${t('noDeposits')}</p>`;
+    return;
+  }
+  list.innerHTML = currentUser.deposits.slice().reverse().map(d => `
+    <div class="deposit-item">
+      <div>
+        <div class="amt">+$${d.amount}</div>
+        <div class="meta">${d.networkName || d.network} · ${new Date(d.date).toLocaleString()}</div>
+      </div>
+      <span class="badge ${d.status}">${d.status === 'confirmed' ? t('verified') : t('adminNote')}</span>
+    </div>
+  `).join('');
+}
+
+/* =========================================================
+   PROFILE
+   ========================================================= */
+function renderProfile(){
+  if(!currentUser) return;
+  document.getElementById('profileName').textContent = currentUser.username;
+  document.getElementById('profileEmail').textContent = currentUser.email;
+  document.getElementById('pUsername').textContent = currentUser.username;
+  document.getElementById('pPhone').textContent = currentUser.phone;
+  const d = new Date(currentUser.joined);
+  document.getElementById('pJoined').textContent = d.toLocaleDateString();
+
+  const av = document.getElementById('profileAvatar');
+  if(currentUser.photo){
+    av.innerHTML = `<img src="${currentUser.photo}" alt="avatar">`;
+  } else {
+    av.innerHTML = '👤';
+  }
+}
+
+function updateHeaderAvatar(){
+  const el = document.getElementById('headerAvatar');
+  if(!el || !currentUser) return;
+  if(currentUser.photo){
+    el.innerHTML = `<img src="${currentUser.photo}" alt="avatar">`;
+  } else {
+    el.textContent = '👤';
+  }
+}
+
+document.getElementById('photoInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file || !currentUser) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    currentUser.photo = ev.target.result;
+    saveUsers();
+    renderProfile();
+    updateHeaderAvatar();
+    showToast(t('copied'));
+  };
+  reader.readAsDataURL(file);
+});
+
+/* =========================================================
+   ANIMATED CANDLESTICK CHART
+   ========================================================= */
+function initChart(){
+  const canvas = document.getElementById('candleChart');
+  if(!canvas) return;
+  resizeCanvas();
+
+  // Generate initial candles
+  chartCandles = [];
+  chartPrice = 100;
+  for(let i = 0; i < 45; i++){
+    const open = chartPrice;
+    const close = open + (Math.random() - 0.48) * 3;
+    const high = Math.max(open, close) + Math.random() * 1.8;
+    const low = Math.min(open, close) - Math.random() * 1.8;
+    chartCandles.push({open, close, high, low});
+    chartPrice = close;
+  }
+  drawChart();
+
+  // Live update
+  setInterval(() => {
+    if(!document.getElementById('page-trading').classList.contains('active')) return;
+    const last = chartCandles[chartCandles.length - 1];
+    const open = last.close;
+    const close = open + (Math.random() - 0.48) * 3;
+    const high = Math.max(open, close) + Math.random() * 1.8;
+    const low = Math.min(open, close) - Math.random() * 1.8;
+    chartCandles.push({open, close, high, low});
+    if(chartCandles.length > 60) chartCandles.shift();
+    chartPrice = close;
+
+    const priceEl = document.getElementById('chartPrice');
+    if(priceEl){
+      priceEl.textContent = '$' + chartPrice.toFixed(2);
+      priceEl.classList.toggle('down', close < open);
+    }
+    drawChart();
+  }, 1400);
+}
+
+function resizeCanvas(){
+  const canvas = document.getElementById('candleChart');
+  if(!canvas) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const w = rect.width - 32;
+  canvas.width = w > 0 ? w : 300;
+  canvas.height = 220;
+  drawChart();
+}
+
+function drawChart(){
+  const canvas = document.getElementById('candleChart');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Background grid
+  ctx.strokeStyle = 'rgba(26,42,66,0.6)';
+  ctx.lineWidth = 1;
+  for(let i = 1; i < 5; i++){
+    const y = (H / 5) * i;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  if(chartCandles.length === 0) return;
+
+  // Calculate min/max
+  let min = Infinity, max = -Infinity;
+  chartCandles.forEach(c => {
+    min = Math.min(min, c.low);
+    max = Math.max(max, c.high);
+  });
+  const pad = (max - min) * 0.1 || 1;
+  min -= pad; max += pad;
+
+  const n = chartCandles.length;
+  const candleW = Math.max(3, (W - 20) / n * 0.65);
+  const gap = (W - 20) / n;
+
+  const toY = (v) => H - 10 - ((v - min) / (max - min)) * (H - 20);
+
+  chartCandles.forEach((c, i) => {
+    const x = 10 + i * gap + gap / 2;
+    const up = c.close >= c.open;
+    const color = up ? '#00d97e' : '#ff4d5e';
+
+    // Wick
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x, toY(c.high));
+    ctx.lineTo(x, toY(c.low));
+    ctx.stroke();
+
+    // Body
+    const yOpen = toY(c.open);
+    const yClose = toY(c.close);
+    const bodyTop = Math.min(yOpen, yClose);
+    const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+    ctx.fillStyle = color;
+    ctx.fillRect(x - candleW / 2, bodyTop, candleW, bodyH);
+  });
+
+  // Current price line
+  const last = chartCandles[chartCandles.length - 1];
+  const yPrice = toY(last.close);
+  ctx.strokeStyle = 'rgba(42,123,255,0.8)';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(0, yPrice);
+  ctx.lineTo(W, yPrice);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Price tag
+  ctx.fillStyle = '#2a7bff';
+  ctx.font = 'bold 11px sans-serif';
+  const label = '$' + last.close.toFixed(2);
+  const tw = ctx.measureText(label).width + 10;
+  ctx.fillRect(W - tw - 2, yPrice - 9, tw, 18);
+  ctx.fillStyle = '#fff';
+  ctx.fillText(label, W - tw + 3, yPrice + 4);
+}
+
+/* =========================================================
+   DEMO TRADE
+   ========================================================= */
+function demoTrade(type){
+  const amount = 100;
+  const delta = (Math.random() * 20 + 5).toFixed(2);
+  if(type === 'buy'){
+    showToast(`✅ ${t('buy')} $${amount} → +$${delta}`);
+  } else {
+    showToast(`✅ ${t('sell')} $${amount} → +$${delta}`);
+  }
+}
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+let toastTimer;
+function showToast(msg, isErr){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.toggle('err', !!isErr);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+document.querySelectorAll('.lang-btn').forEach(b => {
+  b.onclick = () => applyLang(b.dataset.lang);
+});
+
+window.addEventListener('resize', () => {
+  if(document.getElementById('page-trading').classList.contains('active')){
+    resizeCanvas();
+  }
+});
+
+// Auto-login if saved
+(function autoLogin(){
+  const email = localStorage.getItem('eu_current');
+  if(email){
+    const u = users.find(x => x.email === email);
+    if(u){ loginUser(u); return; }
+  }
+  applyLang(currentLang);
+})();
+
+// Apply lang on auth screen too
+applyLang(currentLang);
+</script>
+</body>
+</html>
